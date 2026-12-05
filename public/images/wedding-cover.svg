@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3A0915"/>
+      <stop offset="40%" stop-color="#5A1221"/>
+      <stop offset="74%" stop-color="#B98756"/>
+      <stop offset="100%" stop-color="#EFE4CF"/>
+    </linearGradient>
+    <radialGradient id="sunsetGlow" cx="50%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#FFE6B0" stop-opacity="0.7"/>
+      <stop offset="55%" stop-color="#D9A860" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#5A1221" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="palaceBody" x1="0" y1="300" x2="0" y2="730" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7D3B3"/>
+      <stop offset="100%" stop-color="#C8A575"/>
+    </linearGradient>
+    <linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6E2AE"/>
+      <stop offset="50%" stop-color="#C59F59"/>
+      <stop offset="100%" stop-color="#8C6526"/>
+    </linearGradient>
+    <linearGradient id="poolWater" x1="800" y1="700" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A1120"/>
+      <stop offset="100%" stop-color="#2B0912"/>
+    </linearGradient>
+    <radialGradient id="diyaGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF4C2" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#F6B94D" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#F6B94D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sunsetGlow)"/>
+  <g fill="#FFF2D6" opacity="0.55">
+    <circle cx="240" cy="120" r="1.5"/><circle cx="430" cy="88" r="1.2"/><circle cx="640" cy="140" r="1.6"/>
+    <circle cx="960" cy="110" r="1.4"/><circle cx="1180" cy="95" r="1.7"/><circle cx="1370" cy="150" r="1.3"/>
+  </g>
+  <g>
+    <path d="M685 335 C685 245 765 215 800 182 C835 215 915 245 915 335 Z" fill="url(#palaceBody)"/>
+    <line x1="800" y1="138" x2="800" y2="185" stroke="url(#goldFill)" stroke-width="4"/>
+    <circle cx="800" cy="155" r="7" fill="url(#goldFill)"/>
+    <path d="M475 385 C475 335 518 315 540 295 C562 315 605 335 605 385 Z" fill="url(#palaceBody)"/>
+    <path d="M995 385 C995 335 1038 315 1060 295 C1082 315 1125 335 1125 385 Z" fill="url(#palaceBody)"/>
+    <rect x="240" y="435" width="1120" height="270" fill="url(#palaceBody)"/>
+    <rect x="440" y="385" width="720" height="55" fill="#DFC69E"/>
+    <rect x="640" y="335" width="320" height="52" fill="#E8D3B0"/>
+    <rect x="235" y="432" width="1130" height="6" fill="url(#goldFill)"/>
+    <g fill="#5B1628" stroke="#9F723B" stroke-width="2">
+      <path d="M735 705 L735 535 C735 495 775 478 800 462 C825 478 865 495 865 535 L865 705 Z"/>
+      <path d="M585 705 L585 555 C585 525 615 510 635 498 C655 510 685 525 685 555 L685 705 Z"/>
+      <path d="M915 705 L915 555 C915 525 945 510 965 498 C985 510 1015 525 1015 555 L1015 705 Z"/>
+      <path d="M445 705 L445 565 C445 538 470 526 488 515 C506 526 530 538 530 565 L530 705 Z"/>
+      <path d="M1070 705 L1070 565 C1070 538 1094 526 1112 515 C1130 526 1155 538 1155 565 L1155 705 Z"/>
+    </g>
+    <g opacity="0.65">
+      <ellipse cx="800" cy="600" rx="52" ry="70" fill="url(#diyaGlow)"/>
+      <ellipse cx="635" cy="610" rx="35" ry="50" fill="url(#diyaGlow)"/>
+      <ellipse cx="965" cy="610" rx="35" ry="50" fill="url(#diyaGlow)"/>
+    </g>
+  </g>
+  <rect x="0" y="705" width="1600" height="195" fill="#D5BC96"/>
+  <path d="M510 705 L1090 705 L1250 900 L350 900 Z" fill="url(#poolWater)"/>
+  <circle cx="620" cy="760" r="22" fill="url(#diyaGlow)"/><circle cx="620" cy="760" r="4" fill="#FFF7D6"/>
+  <circle cx="980" cy="760" r="22" fill="url(#diyaGlow)"/><circle cx="980" cy="760" r="4" fill="#FFF7D6"/>
+  <circle cx="800" cy="835" r="28" fill="url(#diyaGlow)"/><circle cx="800" cy="835" r="5" fill="#FFF7D6"/>
+  <path d="M0 0 H1600 V900 H0 Z M130 900 L130 275 C130 155 280 95 450 95 C565 95 695 60 800 28 C905 60 1035 95 1150 95 C1320 95 1470 155 1470 275 L1470 900 Z" fill="#3A0915" fill-rule="evenodd" opacity="0.9"/>
+  <path d="M130 900 L130 275 C130 155 280 95 450 95 C565 95 695 60 800 28 C905 60 1035 95 1150 95 C1320 95 1470 155 1470 275 L1470 900" stroke="url(#goldFill)" stroke-width="5" fill="none"/>
+</svg>

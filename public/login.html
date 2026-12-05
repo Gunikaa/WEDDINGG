@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guest Login – Pooja &amp; Karn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="auth-page">
+  <div>
+    <a href="/" class="nav-link" style="color: var(--gold-light);">← Back to Invitation</a>
+  </div>
+
+  <main>
+    <div class="auth-card" style="text-align: center;">
+      <div class="monogram" style="margin: 0 auto 0.85rem; width: 48px; height: 48px; font-size: 1.1rem;">P&amp;K</div>
+      <div class="eyebrow" style="color: var(--gold-dark);">Private Guest Access</div>
+      <h1 style="font-size: 2.35rem; color: var(--burgundy); margin-top: 0.3rem;">Pooja &amp; Karn</h1>
+      <p style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.2rem;">
+        20–21 November 2026 • Taj Jai Mahal Palace, Jaipur
+      </p>
+
+      <div class="filigree" style="margin: 1.3rem auto;">
+        <span class="filigree-line"></span>
+        <span class="filigree-gem"></span>
+        <span class="filigree-line"></span>
+      </div>
+
+      <p style="font-size: 0.86rem; color: var(--ink-muted); margin-bottom: 1.35rem;">
+        Enter the private gallery password shared with family and wedding guests.
+      </p>
+
+      <form id="guest-login-form">
+        <div class="form-group">
+          <label for="guest-password" class="form-label">Gallery Password</label>
+          <input id="guest-password" type="password" class="input" placeholder="Enter gallery password" required autofocus />
+        </div>
+        <div id="guest-error" class="alert-error hidden"></div>
+        <button id="guest-submit" type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">
+          Unlock Collection
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer style="text-align: center;">
+    <a href="/admin/login" class="nav-link" style="color: rgba(229,206,154,0.75);">Administrator Sign In</a>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script>
+    document.getElementById("guest-login-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const errBox = document.getElementById("guest-error");
+      const btn = document.getElementById("guest-submit");
+      const password = document.getElementById("guest-password").value;
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        const res = await fetch("/api/auth/guest/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || "Incorrect password.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        window.location.href = "/gallery";
+      } catch (err) {
+        errBox.textContent = "Network error. Please try again.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unlock Collection";
+      }
+    });
+  </script>
+</body>
+</html>

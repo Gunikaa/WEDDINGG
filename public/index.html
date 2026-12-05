@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pooja &amp; Karn – Wedding Memories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <span class="brand-title" id="nav-couple">POOJA &amp; KARN</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#gallery-section" class="btn btn-primary">Explore Photos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img id="hero-cover" src="" alt="Pooja & Karn Wedding Cover" class="hero-bg hidden" />
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow" id="story-heading">Our Wedding Story</div>
+        <h1 class="hero-title" id="hero-title">POOJA &amp; KARN</h1>
+        <div class="hero-meta" id="hero-date">19 – 21 November 2026</div>
+        <div class="hero-sub" id="hero-subtitle">A Collection of Beautiful Memories</div>
+        <div class="hero-actions">
+          <a href="#gallery-section" class="btn btn-gold">EXPLORE OUR PHOTOS</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery-section" class="container">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="font-size: clamp(2.4rem, 4.5vw, 3.6rem); color: var(--brown); font-weight: 500;">Wedding Memories</h2>
+        <p style="font-size: 1.02rem; color: var(--brown-muted); margin-top: 0.35rem;">Click any photograph to view full screen or download</p>
+      </div>
+      <div id="home-empty" class="panel hidden" style="text-align: center; padding: 3rem 1.5rem;">
+        <h2 style="font-size: 2rem; color: var(--brown);">Wedding memories will appear here soon.</h2>
+      </div>
+
+      <div id="home-masonry" class="masonry-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="header-inner" style="padding: 0;">
+      <div>
+        <div class="font-serif" style="font-size: 1.25rem;" id="footer-title">Pooja &amp; Karn – Wedding Memories</div>
+        <div style="font-size: 0.78rem; color: var(--beige); margin-top: 0.2rem;" id="footer-sub">19 – 21 November 2026</div>
+      </div>
+      <div class="nav-links">
+        <a href="/admin/login" class="nav-link" style="color: var(--beige);">Admin Panel</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-top">
+      <span id="lb-counter" style="font-size: 0.78rem; letter-spacing: 0.16em;">1 / 1</span>
+      <div class="lightbox-controls">
+        <button id="lb-slideshow" type="button" class="lb-btn" title="Play / Pause Slideshow">▶ Slideshow</button>
+        <select id="lb-slideshow-speed" class="lb-btn" title="Slideshow Speed" style="padding: 0.35rem 0.5rem;">
+          <option value="3000">3s</option>
+          <option value="5000">5s</option>
+          <option value="7000">7s</option>
+        </select>
+        <button id="lb-zoom-out" type="button" class="lb-btn">−</button>
+        <span id="lb-zoom-label" style="font-size: 0.75rem; min-width: 40px; text-align: center;">100%</span>
+        <button id="lb-zoom-in" type="button" class="lb-btn">+</button>
+        <a id="lb-download" href="#" download class="btn btn-gold" style="padding: 0.4rem 0.85rem;">Download</a>
+        <button id="lb-close" type="button" class="lb-btn">✕</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lb-stage">
+      <button id="lb-prev" type="button" class="lb-nav prev" aria-label="Previous photo">‹</button>
+      <img id="lb-img" src="" alt="" />
+      <button id="lb-next" type="button" class="lb-nav next" aria-label="Next photo">›</button>
+    </div>
+    <div class="lightbox-bottom">
+      <div id="lb-caption" class="font-serif" style="font-size: 1.15rem;"></div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    (function () {
+      let allPhotos = [];
+      let visiblePhotos = [];
+      let activeIndex = null;
+      let zoom = 1;
+      let touchStartX = null;
+
+      function matchFilter(photo, filter) {
+        if (filter === "all") return true;
+        const slug = (photo.albumSlug || "").toLowerCase();
+        if (filter === "pre-wedding") return slug.includes("pre-wedding");
+        if (filter === "haldi") return slug.includes("haldi");
+        if (filter === "mehendi") return slug.includes("mehendi");
+        if (filter === "wedding") return slug.includes("wedding");
+        if (filter === "family") return slug.includes("family") || slug.includes("candid");
+        return true;
+      }
+
+      function renderMasonry(photos) {
+        visiblePhotos = photos;
+        const container = document.getElementById("home-masonry");
+        const empty = document.getElementById("home-empty");
+        container.innerHTML = "";
+        if (!photos.length) {
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        const colCount = window.innerWidth < 1000 ? 2 : 3;
+        const cols = Array.from({ length: colCount }, () => {
+          const d = document.createElement("div");
+          d.className = "masonry-col";
+          return d;
+        });
+        const heights = new Array(colCount).fill(0);
+
+        photos.forEach((p, idx) => {
+          let shortest = 0;
+          for (let i = 1; i < colCount; i++) {
+            if (heights[i] < heights[shortest]) shortest = i;
+          }
+          const tile = document.createElement("div");
+          tile.className = "photo-tile";
+          tile.innerHTML =
+            '<img src="' + window.escapeHtml(p.url) + '" alt="' + window.escapeHtml(p.caption || p.originalFilename) + '" loading="lazy" />' +
+            '<div class="photo-tile-overlay">' +
+            '<span class="photo-tile-caption">' + window.escapeHtml(p.caption || "") + '</span>' +
+            '<a href="/api/gallery/photos/' + encodeURIComponent(p.id) + '/download" download class="tile-dl-btn">Download</a>' +
+            '</div>';
+          tile.addEventListener("click", (e) => {
+            if (e.target.closest(".tile-dl-btn")) return;
+            activeIndex = idx;
+            zoom = 1;
+            updateLightbox();
+            document.getElementById("lightbox").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+          });
+          cols[shortest].appendChild(tile);
+          heights[shortest] += p.width && p.height ? p.height / p.width : 1.25;
+        });
+        cols.forEach((c) => container.appendChild(c));
+      }
+
+      function updateLightbox() {
+        const p = visiblePhotos[activeIndex];
+        if (!p) return;
+        const img = document.getElementById("lb-img");
+        img.src = p.url;
+        img.style.transform = "scale(" + zoom + ")";
+        document.getElementById("lb-counter").textContent = (activeIndex + 1) + " / " + visiblePhotos.length;
+        document.getElementById("lb-caption").textContent = p.caption || p.originalFilename;
+        document.getElementById("lb-zoom-label").textContent = Math.round(zoom * 100) + "%";
+        document.getElementById("lb-download").href = "/api/gallery/photos/" + encodeURIComponent(p.id) + "/download";
+      }
+
+      let slideshowTimer = null;
+      const slideshowAudio = new Audio("/audio/wedding-bells.mp3");
+      slideshowAudio.loop = true;
+
+      function stopSlideshow() {
+        if (slideshowTimer) {
+          clearInterval(slideshowTimer);
+          slideshowTimer = null;
+        }
+        slideshowAudio.pause();
+        const btn = document.getElementById("lb-slideshow");
+        if (btn) {
+          btn.textContent = "▶ Slideshow";
+          btn.classList.remove("active");
+        }
+      }
+
+      function startSlideshow() {
+        stopSlideshow();
+        if (!visiblePhotos.length) return;
+        const btn = document.getElementById("lb-slideshow");
+        if (btn) {
+          btn.textContent = "⏸ Pause";
+          btn.classList.add("active");
+        }
+        slideshowAudio.play().catch(() => {});
+        const speed = Number(document.getElementById("lb-slideshow-speed").value) || 3000;
+        slideshowTimer = setInterval(() => {
+          document.getElementById("lb-next").click();
+        }, speed);
+      }
+
+      function closeLb() {
+        stopSlideshow();
+        activeIndex = null;
+        document.getElementById("lightbox").classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+
+      document.getElementById("lb-close").addEventListener("click", closeLb);
+      document.getElementById("lb-slideshow").addEventListener("click", () => {
+        if (slideshowTimer) stopSlideshow();
+        else startSlideshow();
+      });
+      document.getElementById("lb-slideshow-speed").addEventListener("change", () => {
+        if (slideshowTimer) startSlideshow();
+      });
+      document.getElementById("lb-prev").addEventListener("click", () => {
+        zoom = 1;
+        activeIndex = (activeIndex - 1 + visiblePhotos.length) % visiblePhotos.length;
+        updateLightbox();
+      });
+      document.getElementById("lb-next").addEventListener("click", () => {
+        zoom = 1;
+        activeIndex = (activeIndex + 1) % visiblePhotos.length;
+        updateLightbox();
+      });
+      document.getElementById("lb-zoom-in").addEventListener("click", () => {
+        zoom = Math.min(3, +(zoom + 0.5).toFixed(1));
+        updateLightbox();
+      });
+      document.getElementById("lb-zoom-out").addEventListener("click", () => {
+        zoom = Math.max(1, +(zoom - 0.5).toFixed(1));
+        updateLightbox();
+      });
+      document.getElementById("lb-stage").addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      });
+      document.getElementById("lb-stage").addEventListener("touchend", (e) => {
+        if (touchStartX === null) return;
+        const delta = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (delta > 50) document.getElementById("lb-prev").click();
+        else if (delta < -50) document.getElementById("lb-next").click();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (activeIndex === null) return;
+        if (e.key === "Escape") closeLb();
+        else if (e.key === "ArrowLeft") document.getElementById("lb-prev").click();
+        else if (e.key === "ArrowRight") document.getElementById("lb-next").click();
+      });
+
+      async function loadHome() {
+        const res = await fetch("/api/gallery/albums");
+        if (!res.ok) return;
+        const data = await res.json();
+        const s = data.settings || {};
+        document.title = s.siteTitle || "Pooja & Karn – Wedding Memories";
+        document.getElementById("nav-couple").textContent = s.coupleNames || "POOJA & KARN";
+        document.getElementById("hero-title").textContent = s.coupleNames || "POOJA & KARN";
+        document.getElementById("story-heading").textContent = s.storyHeading || "Our Wedding Story";
+        document.getElementById("hero-date").textContent = s.weddingDate || "19 – 21 November 2026";
+        document.getElementById("hero-subtitle").textContent = s.subtitle || "A Collection of Beautiful Memories";
+        document.getElementById("footer-title").textContent = s.siteTitle || "Pooja & Karn – Wedding Memories";
+        document.getElementById("footer-sub").textContent = s.weddingDate || "19 – 21 November 2026";
+        if (s.coverImageUrl) {
+          const heroImg = document.getElementById("hero-cover");
+          heroImg.src = s.coverImageUrl;
+          heroImg.classList.remove("hidden");
+        }
+
+        allPhotos = data.photos || [];
+        renderMasonry(allPhotos);
+      }
+
+      loadHome();
+    })();
+  </script>
+</body>
+</html>

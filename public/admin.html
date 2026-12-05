@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Studio – Pooja &amp; Karn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="admin-mobile-bar">
+    <div style="display: flex; align-items: center; gap: 0.6rem;">
+      <span class="monogram" style="width: 32px; height: 32px; font-size: 0.78rem; background: var(--gold); color: var(--wine);">P&amp;K</span>
+      <span class="font-serif" style="font-size: 1.15rem; font-weight: 600;">Admin Studio</span>
+    </div>
+    <button id="mobile-menu-btn" type="button" class="btn btn-outline" style="padding: 0.35rem 0.75rem; background: transparent; color: var(--ivory);">Menu</button>
+  </div>
+
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar">
+      <div>
+        <div style="padding: 0.5rem 0.6rem 1.25rem; border-bottom: 1px solid rgba(197,159,89,0.25); margin-bottom: 1rem;">
+          <a href="/" style="display: flex; align-items: center; gap: 0.75rem;">
+            <span class="monogram" style="background: var(--gold); color: var(--wine);">P&amp;K</span>
+            <div>
+              <div class="font-serif" style="font-size: 1.25rem; font-weight: 600;">Pooja &amp; Karn</div>
+              <div style="font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-light);">Admin Studio</div>
+            </div>
+          </a>
+        </div>
+
+        <nav>
+          <button type="button" class="admin-nav-btn active" data-tab="dashboard">Dashboard</button>
+          <button type="button" class="admin-nav-btn" data-tab="albums">Albums</button>
+          <button type="button" class="admin-nav-btn" data-tab="photos">Photos &amp; Upload</button>
+          <button type="button" class="admin-nav-btn" data-tab="settings">Gallery Settings</button>
+        </nav>
+      </div>
+
+      <div style="border-top: 1px solid rgba(197,159,89,0.25); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <a href="/gallery" class="btn btn-outline" style="background: transparent; color: var(--gold-light); border-color: rgba(197,159,89,0.45); width: 100%;">View Guest Gallery ↗</a>
+        <button id="admin-logout-btn" type="button" class="btn btn-outline" style="background: transparent; color: var(--ivory); border-color: rgba(250,246,238,0.25); width: 100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard">
+        <div style="margin-bottom: 1.5rem;">
+          <div class="eyebrow" style="color: var(--gold-dark);">Studio Overview</div>
+          <h1 style="font-size: clamp(2rem, 4vw, 3rem); color: var(--burgundy);">Administrator Dashboard</h1>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="fact-label">Total Albums</div>
+            <div class="stat-value" id="stat-albums">0</div>
+            <div style="font-size: 0.75rem; color: var(--ink-muted);" id="stat-published">0 published</div>
+          </div>
+          <div class="stat-card">
+            <div class="fact-label">Total Photos</div>
+            <div class="stat-value" id="stat-photos">0</div>
+            <div style="font-size: 0.75rem; color: var(--ink-muted);">Stored in /uploads</div>
+          </div>
+          <div class="stat-card">
+            <div class="fact-label">Storage Used</div>
+            <div class="stat-value" id="stat-bytes">0 B</div>
+            <div style="font-size: 0.75rem; color: var(--ink-muted);">Full-resolution originals</div>
+          </div>
+          <div class="stat-card">
+            <div class="fact-label">Recent Uploads</div>
+            <div class="stat-value" id="stat-recent">0</div>
+            <div style="font-size: 0.75rem; color: var(--ink-muted);">Latest additions</div>
+          </div>
+          <div class="stat-card">
+            <div class="fact-label">Duplicates Rejected</div>
+            <div class="stat-value" id="stat-duplicates">0</div>
+            <div style="font-size: 0.75rem; color: var(--ink-muted);">SHA-256 blocked</div>
+          </div>
+        </div>
+
+        <div class="panel" id="uploader-host-dashboard"></div>
+
+        <div class="panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 style="font-size: 1.7rem; color: var(--burgundy);">Recent Uploads</h2>
+            <button type="button" class="btn btn-outline" id="goto-photos-btn" style="padding: 0.45rem 0.9rem;">Manage All →</button>
+          </div>
+          <div id="recent-uploads-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.9rem;"></div>
+        </div>
+      </section>
+
+      <!-- TAB: ALBUMS -->
+      <section id="tab-albums" class="hidden">
+        <div style="margin-bottom: 1.5rem;">
+          <div class="eyebrow" style="color: var(--gold-dark);">Curate Chapters</div>
+          <h1 style="font-size: clamp(2rem, 4vw, 3rem); color: var(--burgundy);">Album Management</h1>
+        </div>
+
+        <form id="create-album-form" class="panel">
+          <h2 style="font-size: 1.5rem; color: var(--burgundy); margin-bottom: 1rem;">Create New Album</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; align-items: end;">
+            <div>
+              <label class="form-label">Album Name</label>
+              <input id="new-album-name" type="text" class="input" placeholder="e.g. Reception Gala" required />
+            </div>
+            <div>
+              <label class="form-label">Description</label>
+              <input id="new-album-desc" type="text" class="input" placeholder="Short description for guests" />
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+              <label style="font-size: 0.82rem; display: flex; align-items: center; gap: 0.4rem;">
+                <input id="new-album-published" type="checkbox" checked /> Published
+              </label>
+              <button type="submit" class="btn btn-primary">Add Album</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="albums-manage-list" style="display: flex; flex-direction: column; gap: 0.85rem;"></div>
+      </section>
+
+      <!-- TAB: PHOTOS -->
+      <section id="tab-photos" class="hidden">
+        <div style="margin-bottom: 1.5rem;">
+          <div class="eyebrow" style="color: var(--gold-dark);">Upload &amp; Organize</div>
+          <h1 style="font-size: clamp(2rem, 4vw, 3rem); color: var(--burgundy);">Photo Management</h1>
+        </div>
+
+        <div class="panel" id="uploader-host-photos"></div>
+
+        <div class="panel">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; flex: 1;">
+              <input id="photo-search" type="search" class="input" style="max-width: 260px;" placeholder="Search filename or caption..." />
+              <select id="photo-filter-album" class="select" style="max-width: 230px;"></select>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <button id="select-all-btn" type="button" class="btn btn-outline" style="padding: 0.45rem 0.9rem;">Select All</button>
+              <button id="clear-sel-btn" type="button" class="btn btn-outline hidden" style="padding: 0.45rem 0.9rem;">Clear</button>
+            </div>
+          </div>
+
+          <div id="bulk-bar" class="hidden" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(197,159,89,0.3); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+            <strong id="selected-count-label" style="font-size: 0.8rem; color: var(--burgundy); text-transform: uppercase; letter-spacing: 0.14em;">0 Selected</strong>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+              <select id="bulk-move-album" class="select" style="width: auto;"></select>
+              <button id="bulk-move-btn" type="button" class="btn btn-primary" style="padding: 0.48rem 1rem;">Move Selected</button>
+              <button id="bulk-delete-btn" type="button" class="btn btn-danger" style="padding: 0.48rem 1rem;">Delete Selected</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="photos-manage-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem;"></div>
+      </section>
+
+      <!-- TAB: SETTINGS -->
+      <section id="tab-settings" class="hidden">
+        <div style="margin-bottom: 1.5rem;">
+          <div class="eyebrow" style="color: var(--gold-dark);">Configuration</div>
+          <h1 style="font-size: clamp(2rem, 4vw, 3rem); color: var(--burgundy);">Gallery Settings</h1>
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size: 1.5rem; color: var(--burgundy);">Share Private Gallery Link</h2>
+          <p style="font-size: 0.82rem; color: var(--ink-muted); margin-top: 0.2rem;">
+            Share this link with family &amp; guests along with the guest gallery password.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.85rem;">
+            <input id="share-link-input" type="text" class="input" readonly style="flex: 1; min-width: 220px;" />
+            <button id="copy-share-btn" type="button" class="btn btn-primary">Copy Link</button>
+          </div>
+        </div>
+
+        <form id="settings-form" class="panel">
+          <h2 style="font-size: 1.5rem; color: var(--burgundy); margin-bottom: 1rem;">Homepage &amp; Guest Access</h2>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; margin-bottom: 1.25rem;">
+            <img id="settings-cover-preview" src="/images/wedding-cover.svg" alt="Cover preview" style="width: 220px; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; border: 1px solid rgba(197,159,89,0.5);" />
+            <div>
+              <input id="cover-upload-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" />
+              <button id="cover-upload-btn" type="button" class="btn btn-outline">Upload Custom Cover Image</button>
+              <p style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.45rem;">Replaces the homepage hero cover artwork.</p>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem;">
+            <div class="form-group">
+              <label class="form-label">Website Title</label>
+              <input id="set-site-title" type="text" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Couple Names</label>
+              <input id="set-couple-names" type="text" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subtitle</label>
+              <input id="set-subtitle" type="text" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Wedding Dates</label>
+              <input id="set-date" type="text" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Venue</label>
+              <input id="set-venue" type="text" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Story Heading</label>
+              <input id="set-story-heading" type="text" class="input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Our Wedding Story</label>
+            <textarea id="set-story-body" rows="3" class="textarea"></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem;">
+            <div class="form-group">
+              <label class="form-label">New Guest Gallery Password</label>
+              <input id="set-new-password" type="password" class="input" placeholder="Leave blank to keep current password" />
+            </div>
+            <div style="display: flex; flex-direction: column; justify-content: center; gap: 0.45rem;">
+              <label style="font-size: 0.84rem; display: flex; align-items: center; gap: 0.45rem;">
+                <input id="set-allow-individual" type="checkbox" /> Allow individual photo downloads
+              </label>
+              <label style="font-size: 0.84rem; display: flex; align-items: center; gap: 0.45rem;">
+                <input id="set-allow-zip" type="checkbox" /> Allow complete album ZIP downloads
+              </label>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-top: 1rem;">
+            <button id="reseed-albums-btn" type="button" class="btn btn-outline">Verify 10 Default Albums</button>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reusable Bulk Uploader Template -->
+  <template id="uploader-template">
+    <div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.85rem; margin-bottom: 1rem;">
+        <div>
+          <h2 style="font-size: 1.65rem; color: var(--burgundy);">Bulk Photo Uploader</h2>
+          <p style="font-size: 0.8rem; color: var(--ink-muted); margin: 0.15rem 0 0;">
+            Drag &amp; drop or select multiple JPG, JPEG, PNG, or WEBP photos (up to 25 MB each).
+          </p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+          <div>
+            <label class="form-label">Destination Album</label>
+            <div style="display: flex; gap: 0.4rem;">
+              <select class="select uploader-album-select" style="min-width: 190px;"></select>
+              <button type="button" class="btn btn-outline uploader-new-album-btn" style="padding: 0.45rem 0.75rem;">+ New</button>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Optional Caption</label>
+            <input type="text" class="input uploader-caption-input" placeholder="e.g. Royal Baraat" style="min-width: 180px;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="dropzone uploader-dropzone">
+        <input type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden uploader-file-input" />
+        <div class="font-serif" style="font-size: 1.35rem; color: var(--burgundy); font-weight: 600;">
+          Drop wedding photographs here, or tap to choose files
+        </div>
+        <div style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.25rem;">
+          Works on desktop and mobile • Saved permanently in /uploads
+        </div>
+      </div>
+
+      <div class="uploader-queue-wrap hidden" style="margin-top: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+          <strong class="uploader-queue-title" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--burgundy);">Queue</strong>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-outline uploader-clear-btn" style="padding: 0.4rem 0.9rem;">Clear</button>
+            <button type="button" class="btn btn-primary uploader-start-btn" style="padding: 0.45rem 1.1rem;">Upload Photos</button>
+          </div>
+        </div>
+        <div class="uploader-preview-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem;"></div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Cover Picker Modal -->
+  <div id="cover-modal" class="hidden" style="position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; padding: 1rem;">
+    <div style="background: var(--ivory); border: 1px solid var(--gold); border-radius: 18px; max-width: 680px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden;">
+      <div style="padding: 1rem 1.25rem; border-bottom: 1px solid rgba(197,159,89,0.3); display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="font-serif" style="font-size: 1.6rem; color: var(--burgundy);">Select Cover Photo</h3>
+        <button id="close-cover-modal" type="button" class="btn btn-outline" style="padding: 0.3rem 0.75rem;">Close</button>
+      </div>
+      <div id="cover-modal-grid" style="padding: 1.25rem; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem;"></div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
