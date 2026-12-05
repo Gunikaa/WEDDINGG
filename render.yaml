@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: pooja-karn-wedding-gallery
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        value: PoojaKarnAdmin2026
+      - key: INITIAL_GUEST_PASSWORD
+        value: PoojaKarn2026
+    disk:
+      name: wedding-gallery-data
+      mountPath: /opt/render/project/src/uploads
+      sizeGB: 10

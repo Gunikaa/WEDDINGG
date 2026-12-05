@@ -1,0 +1,21 @@
+{
+  "name": "pooja-karn-wedding-memories",
+  "version": "1.0.0",
+  "description": "Pooja & Karn – Our Wedding Memories (HTML5, CSS3, Vanilla JS, Node.js, Express.js)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node ./node_modules/vitest/vitest.mjs run"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.7"
+  }
+}
