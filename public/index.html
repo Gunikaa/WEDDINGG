@@ -103,6 +103,8 @@
       let activeIndex = null;
       let zoom = 1;
       let touchStartX = null;
+      let isAdmin = false;
+      let draggedHomePhotoId = null;
 
       let activeAlbumId = null;
       let allAlbums = [];
@@ -200,6 +202,41 @@
             document.getElementById("lightbox").classList.remove("hidden");
             document.body.style.overflow = "hidden";
           });
+          if (isAdmin) {
+            tile.draggable = true;
+            tile.style.cursor = "grab";
+            tile.dataset.photoId = p.id;
+            tile.addEventListener("dragstart", (e) => {
+              draggedHomePhotoId = p.id;
+              tile.style.opacity = "0.5";
+              if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+            });
+            tile.addEventListener("dragend", () => {
+              tile.style.opacity = "1";
+              draggedHomePhotoId = null;
+            });
+            tile.addEventListener("dragover", (e) => {
+              e.preventDefault();
+              if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+            });
+            tile.addEventListener("drop", async (e) => {
+              e.preventDefault();
+              if (!draggedHomePhotoId || draggedHomePhotoId === p.id) return;
+              const fromIdx = allPhotos.findIndex((x) => x.id === draggedHomePhotoId);
+              const toIdx = allPhotos.findIndex((x) => x.id === p.id);
+              if (fromIdx === -1 || toIdx === -1) return;
+              const [moved] = allPhotos.splice(fromIdx, 1);
+              allPhotos.splice(toIdx, 0, moved);
+              const currentAlbum = allAlbums.find((a) => a.id === activeAlbumId);
+              if (currentAlbum) openAlbumView(currentAlbum);
+              else renderMasonry(allPhotos);
+              await fetch("/api/admin/photos/reorder", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ photoIds: allPhotos.map((x) => x.id) }),
+              });
+            });
+          }
           cols[shortest].appendChild(tile);
           heights[shortest] += p.width && p.height ? p.height / p.width : 1.25;
         });
@@ -331,6 +368,7 @@
           heroImg.classList.remove("hidden");
         }
 
+        isAdmin = data.role === "admin";
         allAlbums = data.albums || [];
         allPhotos = data.photos || [];
         showAlbumsView();
