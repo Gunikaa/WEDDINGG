@@ -416,7 +416,6 @@
       btn.addEventListener("click", () => {
         const input = document.createElement("input");
         input.type = "file";
-        input.accept = ".mp3,.wav,.m4a,.ogg,audio/mpeg,audio/mp4,audio/wav";
         input.addEventListener("change", async () => {
           const file = input.files?.[0];
           if (!file) return;
