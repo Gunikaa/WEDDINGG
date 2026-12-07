@@ -95,6 +95,14 @@
     return sel ? Number(sel.value) || 3000 : 3000;
   }
 
+  function getAlbumAudioUrl() {
+    const currentPhoto = state.photos[state.activeIndex];
+    const album = currentPhoto
+      ? state.albums.find((a) => a.id === currentPhoto.albumId)
+      : null;
+    return album?.audioUrl || "/audio/wedding-bells.mp3";
+  }
+
   function startSlideshow() {
     stopSlideshow();
     if (!state.photos.length) return;
@@ -102,6 +110,11 @@
     if (btn) {
       btn.textContent = "⏸ Pause";
       btn.classList.add("active");
+    }
+    const targetSrc = getAlbumAudioUrl();
+    if (slideshowAudio.getAttribute("data-src") !== targetSrc) {
+      slideshowAudio.src = targetSrc;
+      slideshowAudio.setAttribute("data-src", targetSrc);
     }
     slideshowAudio.play().catch(() => {});
     state.slideshowTimer = setInterval(() => {

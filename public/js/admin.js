@@ -356,7 +356,11 @@
           (a.published ? "#dcfce7; color: #166534;" : "#fef3c7; color: #92400e;") +
           '">' +
           (a.published ? "Published" : "Draft") +
-          "</span></div>" +
+          "</span>" +
+          (a.audioUrl
+            ? '<span style="font-size: 0.68rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; background: #ede9fe; color: #5b21b6;">🎵 Audio</span>'
+            : "") +
+          "</div>" +
           '<div style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.2rem;">' +
           window.escapeHtml(a.description || "") +
           "</div></div></div>" +
@@ -364,6 +368,16 @@
           '<button type="button" class="btn btn-outline album-cover-btn" data-id="' +
           window.escapeHtml(a.id) +
           '" style="padding: 0.4rem 0.85rem;">Cover</button>' +
+          '<button type="button" class="btn btn-outline album-audio-btn" data-id="' +
+          window.escapeHtml(a.id) +
+          '" style="padding: 0.4rem 0.85rem;">' +
+          (a.audioUrl ? "Change MP3" : "Upload MP3") +
+          "</button>" +
+          (a.audioUrl
+            ? '<button type="button" class="btn btn-outline album-audio-remove-btn" data-id="' +
+              window.escapeHtml(a.id) +
+              '" style="padding: 0.4rem 0.85rem;">Remove MP3</button>'
+            : "") +
           '<button type="button" class="btn btn-outline album-rename-btn" data-id="' +
           window.escapeHtml(a.id) +
           '" style="padding: 0.4rem 0.85rem;">Rename</button>' +
@@ -394,6 +408,44 @@
           body: JSON.stringify({ albumIds: reordered.map((x) => x.id) }),
         });
         window.showToast("Album order updated.", "success");
+        await loadAllData();
+      });
+    });
+
+    list.querySelectorAll(".album-audio-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".mp3,audio/*";
+        input.addEventListener("change", async () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          const form = new FormData();
+          form.append("audio", file);
+          window.showToast("Uploading audio...", "success");
+          const res = await fetch(
+            "/api/admin/albums/" + encodeURIComponent(btn.dataset.id) + "/audio",
+            { method: "POST", body: form }
+          );
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            window.showToast(data.error || "Audio upload failed.", "error");
+            return;
+          }
+          window.showToast("Album audio updated.", "success");
+          await loadAllData();
+        });
+        input.click();
+      });
+    });
+
+    list.querySelectorAll(".album-audio-remove-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        await fetch(
+          "/api/admin/albums/" + encodeURIComponent(btn.dataset.id) + "/audio",
+          { method: "DELETE" }
+        );
+        window.showToast("Album audio removed.", "success");
         await loadAllData();
       });
     });

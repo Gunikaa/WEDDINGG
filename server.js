@@ -128,6 +128,21 @@ function createApp(options = {}) {
     },
   });
 
+  const AUDIO_EXTS = new Set([".mp3", ".wav", ".m4a", ".ogg"]);
+  const audioUpload = multer({
+    storage,
+    limits: { fileSize: 25 * 1024 * 1024, files: 1 },
+    fileFilter: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || "").toLowerCase();
+      const mime = (file.mimetype || "").toLowerCase();
+      if (AUDIO_EXTS.has(ext) || mime.startsWith("audio/")) {
+        cb(null, true);
+      } else {
+        cb(new Error("Only MP3, WAV, M4A, or OGG audio files are allowed."));
+      }
+    },
+  });
+
   // Public /uploads serving
   app.get("/uploads/*", async (req, res) => {
     const rel = req.params[0] || "";
@@ -816,6 +831,53 @@ function createApp(options = {}) {
       res.json({ ok: true, coverImageUrl: coverUrl });
     }
   );
+
+  app.post(
+    "/api/admin/albums/:id/audio",
+    requireAdmin,
+    (req, _res, next) => {
+      req.uploadFolder = "audio";
+      next();
+    },
+    (req, res, next) => {
+      audioUpload.single("audio")(req, res, (err) => {
+        if (err) return res.status(400).json({ error: err.message });
+        next();
+      });
+    },
+    async (req, res) => {
+      if (!req.file) {
+        return res.status(400).json({ error: "No audio file provided." });
+      }
+      let audioUrl = `/uploads/audio/${req.file.filename}`;
+      if (useCloudinary) {
+        try {
+          const buf = await fsp.readFile(req.file.path);
+          const uploaded = await cloudinary.uploadAudioBuffer(buf, {
+            folder: "wedding-memories/audio",
+            filename: req.file.originalname || req.file.filename,
+            mimeType: req.file.mimetype || "audio/mpeg",
+          });
+          audioUrl = uploaded.secureUrl;
+        } finally {
+          await fsp.unlink(req.file.path).catch(() => {});
+        }
+      }
+      const updated = await store.updateAlbum(req.params.id, { audioUrl });
+      if (!updated) {
+        return res.status(404).json({ error: "Album not found." });
+      }
+      res.json({ ok: true, album: updated, audioUrl });
+    }
+  );
+
+  app.delete("/api/admin/albums/:id/audio", requireAdmin, async (req, res) => {
+    const updated = await store.updateAlbum(req.params.id, { audioUrl: null });
+    if (!updated) {
+      return res.status(404).json({ error: "Album not found." });
+    }
+    res.json({ ok: true, album: updated });
+  });
 
   app.post("/api/admin/settings/reseed-albums", requireAdmin, async (_req, res) => {
     const created = await store.reseedDefaultAlbums();

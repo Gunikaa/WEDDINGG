@@ -16,6 +16,7 @@
         <span class="brand-title" id="nav-couple">POOJA &amp; KARN</span>
       </a>
       <nav class="nav-links">
+        <a href="/gallery" class="nav-link">Albums</a>
         <a href="#gallery-section" class="btn btn-primary">Explore Photos</a>
       </nav>
     </div>
@@ -37,10 +38,11 @@
     </section>
 
     <section id="gallery-section" class="container">
-      <div style="text-align: center; margin-bottom: 2rem;">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
         <h2 style="font-size: clamp(2.4rem, 4.5vw, 3.6rem); color: var(--brown); font-weight: 500;">Wedding Memories</h2>
         <p style="font-size: 1.02rem; color: var(--brown-muted); margin-top: 0.35rem;">Click any photograph to view full screen or download</p>
       </div>
+      <div id="home-album-tabs" class="filter-tabs" style="justify-content: center; margin-bottom: 1.75rem;"></div>
       <div id="home-empty" class="panel hidden" style="text-align: center; padding: 3rem 1.5rem;">
         <h2 style="font-size: 2rem; color: var(--brown);">Wedding memories will appear here soon.</h2>
       </div>
@@ -98,15 +100,35 @@
       let zoom = 1;
       let touchStartX = null;
 
-      function matchFilter(photo, filter) {
-        if (filter === "all") return true;
-        const slug = (photo.albumSlug || "").toLowerCase();
-        if (filter === "pre-wedding") return slug.includes("pre-wedding");
-        if (filter === "haldi") return slug.includes("haldi");
-        if (filter === "mehendi") return slug.includes("mehendi");
-        if (filter === "wedding") return slug.includes("wedding");
-        if (filter === "family") return slug.includes("family") || slug.includes("candid");
-        return true;
+      let activeAlbumId = "all";
+      let allAlbums = [];
+
+      function getFilteredPhotos() {
+        if (activeAlbumId === "all") return allPhotos;
+        return allPhotos.filter((p) => p.albumId === activeAlbumId);
+      }
+
+      function renderAlbumTabs(albums) {
+        const tabsEl = document.getElementById("home-album-tabs");
+        if (!tabsEl) return;
+        tabsEl.innerHTML = "";
+
+        const items = [{ id: "all", name: "All Photos", photoCount: allPhotos.length }, ...albums];
+        items.forEach((album) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-tab" + (activeAlbumId === album.id ? " active" : "");
+          const count = album.id === "all"
+            ? allPhotos.length
+            : allPhotos.filter((p) => p.albumId === album.id).length;
+          btn.textContent = count > 0 ? album.name + " (" + count + ")" : album.name;
+          btn.addEventListener("click", () => {
+            activeAlbumId = album.id;
+            renderAlbumTabs(allAlbums);
+            renderMasonry(getFilteredPhotos());
+          });
+          tabsEl.appendChild(btn);
+        });
       }
 
       function renderMasonry(photos) {
@@ -184,6 +206,13 @@
         }
       }
 
+      function getAlbumAudioUrl() {
+        const currentPhoto = visiblePhotos[activeIndex];
+        const albumId = currentPhoto?.albumId || (activeAlbumId !== "all" ? activeAlbumId : null);
+        const album = albumId ? allAlbums.find((a) => a.id === albumId) : null;
+        return album?.audioUrl || "/audio/wedding-bells.mp3";
+      }
+
       function startSlideshow() {
         stopSlideshow();
         if (!visiblePhotos.length) return;
@@ -191,6 +220,11 @@
         if (btn) {
           btn.textContent = "⏸ Pause";
           btn.classList.add("active");
+        }
+        const targetSrc = getAlbumAudioUrl();
+        if (slideshowAudio.getAttribute("data-src") !== targetSrc) {
+          slideshowAudio.src = targetSrc;
+          slideshowAudio.setAttribute("data-src", targetSrc);
         }
         slideshowAudio.play().catch(() => {});
         const speed = Number(document.getElementById("lb-slideshow-speed").value) || 3000;
@@ -268,8 +302,10 @@
           heroImg.classList.remove("hidden");
         }
 
+        allAlbums = data.albums || [];
         allPhotos = data.photos || [];
-        renderMasonry(allPhotos);
+        renderAlbumTabs(allAlbums);
+        renderMasonry(getFilteredPhotos());
       }
 
       loadHome();
