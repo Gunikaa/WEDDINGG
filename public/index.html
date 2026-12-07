@@ -189,7 +189,7 @@
           const tile = document.createElement("div");
           tile.className = "photo-tile";
           tile.innerHTML =
-            '<img src="' + window.escapeHtml(p.url) + '" alt="' + window.escapeHtml(p.caption || p.originalFilename) + '" loading="lazy" />' +
+            '<img draggable="false" src="' + window.escapeHtml(p.url) + '" alt="' + window.escapeHtml(p.caption || p.originalFilename) + '" loading="lazy" />' +
             '<div class="photo-tile-overlay">' +
             '<span class="photo-tile-caption">' + window.escapeHtml(p.caption || "") + '</span>' +
             '<a href="/api/gallery/photos/' + encodeURIComponent(p.id) + '/download" download class="tile-dl-btn">Download</a>' +
