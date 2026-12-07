@@ -128,7 +128,7 @@ function createApp(options = {}) {
     },
   });
 
-  const AUDIO_EXTS = new Set([".mp3", ".wav", ".m4a", ".ogg"]);
+  const AUDIO_EXTS = new Set([".mp3", ".mpeg", ".wav", ".m4a", ".ogg"]);
   const audioUpload = multer({
     storage,
     limits: { fileSize: 25 * 1024 * 1024, files: 1 },
