@@ -416,7 +416,7 @@
       btn.addEventListener("click", () => {
         const input = document.createElement("input");
         input.type = "file";
-        input.accept = ".mp3,audio/*";
+        input.accept = ".mp3,.wav,.m4a,.ogg,audio/mpeg,audio/mp4,audio/wav";
         input.addEventListener("change", async () => {
           const file = input.files?.[0];
           if (!file) return;
@@ -658,7 +658,9 @@
       .map((p) => {
         const isSel = selectedPhotoIds.has(p.id);
         return (
-          '<div class="panel" style="padding: 0; overflow: hidden; margin: 0; border-width: ' +
+          '<div class="panel admin-photo-card" draggable="true" data-photo-id="' +
+          window.escapeHtml(p.id) +
+          '" style="padding: 0; overflow: hidden; margin: 0; cursor: grab; border-width: ' +
           (isSel ? "2px; border-color: var(--burgundy);" : "1px;") +
           '">' +
           '<div style="position: relative; aspect-ratio: 4/3; background: var(--ivory-dark);">' +
@@ -702,6 +704,40 @@
         );
       })
       .join("");
+
+    let draggedPhotoId = null;
+    grid.querySelectorAll(".admin-photo-card").forEach((card) => {
+      card.addEventListener("dragstart", (e) => {
+        draggedPhotoId = card.dataset.photoId;
+        card.style.opacity = "0.5";
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+      });
+      card.addEventListener("dragend", () => {
+        card.style.opacity = "1";
+        draggedPhotoId = null;
+      });
+      card.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      });
+      card.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        const targetId = card.dataset.photoId;
+        if (!draggedPhotoId || !targetId || draggedPhotoId === targetId) return;
+        const fromIdx = photos.findIndex((x) => x.id === draggedPhotoId);
+        const toIdx = photos.findIndex((x) => x.id === targetId);
+        if (fromIdx === -1 || toIdx === -1) return;
+        const [moved] = photos.splice(fromIdx, 1);
+        photos.splice(toIdx, 0, moved);
+        drawPhotosGrid();
+        await fetch("/api/admin/photos/reorder", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ photoIds: photos.map((x) => x.id) }),
+        });
+        window.showToast("Photo order updated.", "success");
+      });
+    });
 
     grid.querySelectorAll(".photo-sel-chk").forEach((chk) => {
       chk.addEventListener("change", () => {

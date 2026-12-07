@@ -712,6 +712,15 @@ function createApp(options = {}) {
     res.json({ ok: true });
   });
 
+  app.put("/api/admin/photos/reorder", requireAdmin, async (req, res) => {
+    const photoIds = Array.isArray(req.body?.photoIds) ? req.body.photoIds : null;
+    if (!photoIds || photoIds.length === 0) {
+      return res.status(400).json({ error: "photoIds array is required." });
+    }
+    await store.reorderPhotos(photoIds);
+    res.json({ ok: true });
+  });
+
   app.post("/api/admin/photos/bulk", requireAdmin, async (req, res) => {
     const { action, photoIds, targetAlbumId } = req.body || {};
     if (!Array.isArray(photoIds) || photoIds.length === 0) {
