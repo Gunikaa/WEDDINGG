@@ -24,6 +24,7 @@ const {
 } = require("./lib/auth");
 const { getImageDimensions } = require("./lib/image-meta");
 const { createStore } = require("./lib/store");
+const cloudinary = require("./lib/cloudinary");
 
 const ALLOWED_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const ALLOWED_MIMES = new Set([
@@ -46,7 +47,11 @@ function sanitizeFilename(name, fallback = "photo.jpg") {
 function createApp(options = {}) {
   const rootDir = options.rootDir || process.cwd();
   const publicDir = path.join(__dirname, "public");
-  const store = createStore(rootDir);
+  const useCloudinary =
+    options.useCloudinary !== undefined
+      ? Boolean(options.useCloudinary && cloudinary.isConfigured())
+      : Boolean(rootDir === process.cwd() && cloudinary.isConfigured());
+  const store = createStore(rootDir, { useCloudinary });
 
   const app = express();
   app.use(express.json({ limit: "2mb" }));
@@ -335,18 +340,42 @@ function createApp(options = {}) {
       return res.status(404).json({ error: "Photograph not accessible." });
     }
 
-    const filePath = path.resolve(store.uploadsDir, photo.storagePath);
-    if (
-      !filePath.startsWith(path.resolve(store.uploadsDir) + path.sep) ||
-      !fs.existsSync(filePath)
-    ) {
-      return res.status(404).json({ error: "Image file missing on disk." });
-    }
-
     const downloadName = sanitizeFilename(
       photo.originalFilename || `${photo.id}.${photo.format || "jpg"}`
     );
-    res.download(filePath, downloadName);
+
+    if (photo.storagePath) {
+      const filePath = path.resolve(store.uploadsDir, photo.storagePath);
+      if (
+        filePath.startsWith(path.resolve(store.uploadsDir) + path.sep) &&
+        fs.existsSync(filePath)
+      ) {
+        return res.download(filePath, downloadName);
+      }
+    }
+
+    if (photo.url && /^https?:\/\//i.test(photo.url)) {
+      try {
+        const remote = await fetch(photo.url);
+        if (!remote.ok) {
+          return res.status(404).json({ error: "Image file missing on storage." });
+        }
+        const buf = Buffer.from(await remote.arrayBuffer());
+        res.setHeader(
+          "Content-Type",
+          remote.headers.get("content-type") || "application/octet-stream"
+        );
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="${downloadName}"`
+        );
+        return res.send(buf);
+      } catch {
+        return res.status(502).json({ error: "Failed to fetch image from storage." });
+      }
+    }
+
+    return res.status(404).json({ error: "Image file missing on disk." });
   });
 
   app.get("/api/gallery/albums/:slug/zip", async (req, res) => {
@@ -385,19 +414,37 @@ function createApp(options = {}) {
 
     archive.pipe(res);
 
-    photos.forEach((photo, idx) => {
-      const filePath = path.resolve(store.uploadsDir, photo.storagePath);
-      if (
-        filePath.startsWith(path.resolve(store.uploadsDir) + path.sep) &&
-        fs.existsSync(filePath)
-      ) {
-        const prefix = String(idx + 1).padStart(3, "0");
-        const cleanName = sanitizeFilename(
-          photo.originalFilename || `photo-${prefix}.${photo.format || "jpg"}`
-        );
-        archive.file(filePath, { name: `${prefix}_${cleanName}` });
+    for (let idx = 0; idx < photos.length; idx += 1) {
+      const photo = photos[idx];
+      const prefix = String(idx + 1).padStart(3, "0");
+      const cleanName = sanitizeFilename(
+        photo.originalFilename || `photo-${prefix}.${photo.format || "jpg"}`
+      );
+      const entryName = `${prefix}_${cleanName}`;
+
+      if (photo.storagePath) {
+        const filePath = path.resolve(store.uploadsDir, photo.storagePath);
+        if (
+          filePath.startsWith(path.resolve(store.uploadsDir) + path.sep) &&
+          fs.existsSync(filePath)
+        ) {
+          archive.file(filePath, { name: entryName });
+          continue;
+        }
       }
-    });
+
+      if (photo.url && /^https?:\/\//i.test(photo.url)) {
+        try {
+          const remote = await fetch(photo.url);
+          if (remote.ok) {
+            const buf = Buffer.from(await remote.arrayBuffer());
+            archive.append(buf, { name: entryName });
+          }
+        } catch {
+          // Skip unreachable remote file
+        }
+      }
+    }
 
     await archive.finalize();
   });
@@ -564,7 +611,30 @@ function createApp(options = {}) {
         batchHashes.add(sha256);
         const dims = getImageDimensions(buf);
         const format = path.extname(file.filename).slice(1).toLowerCase() || "jpg";
-        const storagePath = `${album.slug}/${file.filename}`;
+        let storagePath = `${album.slug}/${file.filename}`;
+        let url = `/uploads/${storagePath}`;
+        let cloudinaryPublicId = null;
+        let width = dims.width;
+        let height = dims.height;
+        let bytes = file.size;
+
+        if (useCloudinary) {
+          try {
+            const uploaded = await cloudinary.uploadImageBuffer(buf, {
+              folder: `wedding-memories/${album.slug}`,
+              filename: file.originalname || file.filename,
+              mimeType: file.mimetype || "image/jpeg",
+            });
+            url = uploaded.secureUrl;
+            cloudinaryPublicId = uploaded.publicId;
+            storagePath = "";
+            width = width || uploaded.width;
+            height = height || uploaded.height;
+            bytes = uploaded.bytes || bytes;
+          } finally {
+            await fsp.unlink(file.path).catch(() => {});
+          }
+        }
 
         records.push({
           id: `photo-${Date.now()}-${crypto.randomUUID().slice(0, 6)}`,
@@ -572,14 +642,15 @@ function createApp(options = {}) {
           albumSlug: album.slug,
           albumName: album.name,
           storagePath,
-          url: `/uploads/${storagePath}`,
+          url,
+          ...(cloudinaryPublicId ? { cloudinaryPublicId } : {}),
           caption,
           originalFilename: file.originalname,
           sha256,
           format,
-          width: dims.width,
-          height: dims.height,
-          bytes: file.size,
+          width,
+          height,
+          bytes,
           uploadedBy: req.adminUser,
           createdAt: now,
           updatedAt: now,
@@ -727,7 +798,20 @@ function createApp(options = {}) {
       if (!req.file) {
         return res.status(400).json({ error: "No cover image provided." });
       }
-      const coverUrl = `/uploads/cover/${req.file.filename}`;
+      let coverUrl = `/uploads/cover/${req.file.filename}`;
+      if (useCloudinary) {
+        try {
+          const buf = await fsp.readFile(req.file.path);
+          const uploaded = await cloudinary.uploadImageBuffer(buf, {
+            folder: "wedding-memories/cover",
+            filename: req.file.originalname || req.file.filename,
+            mimeType: req.file.mimetype || "image/jpeg",
+          });
+          coverUrl = uploaded.secureUrl;
+        } finally {
+          await fsp.unlink(req.file.path).catch(() => {});
+        }
+      }
       await store.updateSettings({ coverImageUrl: coverUrl });
       res.json({ ok: true, coverImageUrl: coverUrl });
     }
