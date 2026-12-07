@@ -569,7 +569,8 @@ function createApp(options = {}) {
 
   app.post("/api/admin/photos/check-duplicates", requireAdmin, async (req, res) => {
     const hashes = Array.isArray(req.body?.hashes) ? req.body.hashes : [];
-    const existing = await store.getPhotoHashes();
+    const albumId = req.body?.albumId ? String(req.body.albumId) : null;
+    const existing = await store.getPhotoHashes(albumId);
     const duplicates = hashes.filter((h) => typeof h === "string" && existing.has(h));
     res.json({ duplicates });
   });
@@ -605,7 +606,7 @@ function createApp(options = {}) {
       const caption = String(req.body?.caption || "").trim();
       const album = req.targetAlbum;
       const now = new Date().toISOString();
-      const existingHashes = await store.getPhotoHashes();
+      const existingHashes = await store.getPhotoHashes(album.id);
       const batchHashes = new Set();
       const records = [];
       const rejected = [];
